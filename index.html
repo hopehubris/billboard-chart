@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billboard Hot 100 · Year-End Top 20</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=Crimson+Pro:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink:     #0e0c08;
+      --paper:   #f5f0e8;
+      --cream:   #ede8da;
+      --rule:    #0e0c08;
+      --red:     #c0392b;
+      --gold:    #b8860b;
+      --silver:  #7a8491;
+      --bronze:  #8b5e3c;
+      --muted:   #6b6458;
+      --card-bg: #faf7f2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    /* ── Masthead ── */
+    .masthead {
+      border-bottom: 3px double var(--rule);
+      padding: 0 clamp(16px, 4vw, 48px);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .masthead-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 0 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 12px;
+    }
+
+    .masthead-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .masthead-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    .masthead-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+    }
+
+    .masthead-title span { color: var(--red); }
+
+    .masthead-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
+      color: rgba(245,240,232,0.45);
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    .year-large {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 900;
+      color: rgba(245,240,232,0.08);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+
+    /* ── Year rail ── */
+    .rail-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--ink);
+      border-bottom: 1px solid rgba(245,240,232,0.12);
+      padding: 0 clamp(16px, 4vw, 48px);
+    }
+
+    .rail-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 0;
+    }
+
+    .rail-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: rgba(245,240,232,0.3);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .year-rail {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .year-rail::-webkit-scrollbar { display: none; }
+
+    .yr-btn {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      background: transparent;
+      border: 1px solid rgba(245,240,232,0.12);
+      border-radius: 3px;
+      color: rgba(245,240,232,0.4);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      letter-spacing: 0.04em;
+    }
+
+    .yr-btn:hover {
+      background: rgba(245,240,232,0.07);
+      color: rgba(245,240,232,0.8);
+      border-color: rgba(245,240,232,0.25);
+    }
+
+    .yr-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* ── Main content ── */
+    .content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 48px) 80px;
+    }
+
+    /* ── Section header ── */
+    .chart-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-top: 3px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 0;
+      margin-bottom: 28px;
+      gap: 12px;
+    }
+
+    .chart-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .chart-year-label {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .chart-sub-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .chart-source {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ── Song list ── */
+    .song-list {
+      list-style: none;
+    }
+
+    .song-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(14,12,8,0.1);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: rowIn 0.35s ease forwards;
+      position: relative;
+    }
+
+    .song-row:first-child { border-top: 1px solid rgba(14,12,8,0.1); }
+
+    .song-row:hover { background: rgba(14,12,8,0.03); }
+
+    @keyframes rowIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* rank badge */
+    .rank {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      text-align: center;
+      line-height: 1;
+      position: relative;
+    }
+
+    .rank.r1 { color: var(--gold); }
+    .rank.r2 { color: var(--silver); }
+    .rank.r3 { color: var(--bronze); }
+    .rank.other { color: rgba(14,12,8,0.22); font-style: italic; }
+
+    /* medal pip for top 3 */
+    .rank.r1::after,
+    .rank.r2::after,
+    .rank.r3::after {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 2px;
+      margin: 4px auto 0;
+    }
+
+    .rank.r1::after { background: var(--gold); }
+    .rank.r2::after { background: var(--silver); }
+    .rank.r3::after { background: var(--bronze); }
+
+    /* song info */
+    .song-info { min-width: 0; }
+
+    .song-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-row:nth-child(1) .song-title,
+    .song-row:nth-child(2) .song-title,
+    .song-row:nth-child(3) .song-title {
+      font-size: 1.15rem;
+    }
+
+    .song-artist {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* medal icon */
+    .medal {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    /* ── Loading & error states ── */
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 340px;
+      gap: 20px;
+    }
+
+    .spinner-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+    }
+
+    .spinner-outer {
+      width: 56px;
+      height: 56px;
+      border: 2px solid rgba(14,12,8,0.1);
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .state-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .error-msg {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 1rem;
+      color: var(--red);
+      text-align: center;
+      max-width: 320px;
+    }
+
+    .retry-btn {
+      padding: 8px 24px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.15s;
+    }
+
+    .retry-btn:hover { background: var(--red); }
+
+    /* ── No data message ── */
+    .no-data {
+      padding: 60px 0;
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-top: 1px solid rgba(14,12,8,0.12);
+    }
+
+    footer a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      .song-row { grid-template-columns: 40px 1fr auto; gap: 10px; }
+      .rank { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand">
+        <div class="masthead-eyebrow">The Official Record</div>
+        <h1 class="masthead-title">BILL<span>BOARD</span></h1>
+        <div class="masthead-sub">Hot 100 · Year-End · Top 20 · 1980–2026</div>
+      </div>
+      <div class="year-large" id="year-bg">2000</div>
+    </div>
+  </header>
+
+  <!-- Year rail -->
+  <div class="rail-wrap">
+    <div class="rail-inner">
+      <div class="rail-label">Select a year</div>
+      <div class="year-rail" id="year-rail"></div>
+    </div>
+  </div>
+
+  <!-- Chart content -->
+  <main class="content">
+    <div class="chart-header">
+      <div class="chart-header-left">
+        <div class="chart-year-label" id="chart-year-label">2000</div>
+        <div class="chart-sub-label">Year-End Hot 100</div>
+      </div>
+      <div class="chart-source">Source: Wikipedia / Billboard</div>
+    </div>
+
+    <div id="chart-body">
+      <div class="state-box">
+        <div class="spinner-wrap"><div class="spinner-outer"></div></div>
+        <div class="state-label">Loading chart data…</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Data sourced from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>
+    via the Wikimedia REST API &mdash; Billboard Hot 100 Year-End charts &mdash; No affiliation with Billboard Media
+  </footer>
+
+  <script>
+    // ── Config ──────────────────────────────────────────────
+    const START_YEAR = 1980;
+    const END_YEAR   = 2025; // 2026 year-end won't exist until Dec 2026
+    const CACHE      = {};
+
+    // Scroll year pill into view when selected
+    function scrollPillIntoView(year) {
+      const btn = document.querySelector(`.yr-btn[data-year="${year}"]`);
+      if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    // ── Build year rail ──────────────────────────────────────
+    let selectedYear = 2000;
+
+    const rail = document.getElementById('year-rail');
+    for (let y = START_YEAR; y <= END_YEAR; y++) {
+      const btn = document.createElement('button');
+      btn.className = 'yr-btn' + (y === selectedYear ? ' active' : '');
+      btn.textContent = y;
+      btn.dataset.year = y;
+      btn.addEventListener('click', () => selectYear(y));
+      rail.appendChild(btn);
+    }
+
+    function selectYear(year) {
+      if (year === selectedYear) return;
+      document.querySelector(`.yr-btn.active`)?.classList.remove('active');
+      document.querySelector(`.yr-btn[data-year="${year}"]`)?.classList.add('active');
+      selectedYear = year;
+      document.getElementById('year-bg').textContent = year;
+      document.getElementById('chart-year-label').textContent = year;
+      scrollPillIntoView(year);
+      loadChart(year);
+    }
+
+    // ── Wikipedia API fetch + parse ──────────────────────────
+    async function fetchWikipediaChart(year) {
+      const pageName = `Billboard_Year-End_Hot_100_singles_of_${year}`;
+      const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageName)}&prop=text&format=json&origin=*`;
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error.info || 'Wikipedia error');
+
+      const html = data.parse.text['*'];
+      const doc  = new DOMParser().parseFromString(html, 'text/html');
+
+      // Try wikitable first, fall back to any ordered list
+      return parseTable(doc, year) || parseList(doc, year) || [];
+    }
+
+    function cleanText(el) {
+      // Remove citation superscripts and reference markers
+      el.querySelectorAll('sup, .reference, .mw-ref').forEach(n => n.remove());
+      return el.textContent.trim().replace(/\u200B/g, '').replace(/\s+/g, ' ');
+    }
+
+    function parseTable(doc, year) {
+      const tables = doc.querySelectorAll('table.wikitable');
+      const songs  = [];
+
+      for (const table of tables) {
+        const rows = table.querySelectorAll('tr');
+        for (const row of rows) {
+          const cells = row.querySelectorAll('td');
+          if (cells.length < 2) continue;
+
+          // Determine which column is the rank
+          const firstText = cleanText(cells[0]);
+          const rank = parseInt(firstText);
+          if (isNaN(rank) || rank < 1 || rank > 100) continue;
+
+          let title  = '';
+          let artist = '';
+
+          if (cells.length >= 3) {
+            // Standard layout: rank | title | artist
+            title  = cleanText(cells[1]).replace(/^[""\u201C\u201D]+|[""\u201C\u201D]+$/g, '');
+            artist = cleanText(cells[2]);
+          } else {
+            // Two-column: rank | title (artist in title cell sometimes)
+            title  = cleanText(cells[1]).replace(/^[""\u201C\u201D]+|[""\u201C\u201D]+$/g, '');
+          }
+
+          if (title) songs.push({ rank, title, artist });
+          if (songs.length >= 20) break;
+        }
+        if (songs.length >= 20) break;
+      }
+
+      return songs.length ? songs.sort((a, b) => a.rank - b.rank).slice(0, 20) : null;
+    }
+
+    function parseList(doc) {
+      // Some older pages use ordered lists
+      const ol = doc.querySelector('ol');
+      if (!ol) return null;
+
+      const items = ol.querySelectorAll('li');
+      const songs = [];
+
+      items.forEach((li, idx) => {
+        if (idx >= 20) return;
+        const text = cleanText(li);
+        // Try to split "Title" – Artist
+        const parts = text.split(/\s[–—-]\s/);
+        const title  = parts[0]?.replace(/^[""\u201C\u201D]+|[""\u201C\u201D]+$/g, '').trim() || text;
+        const artist = parts[1]?.trim() || '';
+        songs.push({ rank: idx + 1, title, artist });
+      });
+
+      return songs.length ? songs : null;
+    }
+
+    // ── Render ───────────────────────────────────────────────
+    function showLoading() {
+      document.getElementById('chart-body').innerHTML = `
+        <div class="state-box">
+          <div class="spinner-wrap"><div class="spinner-outer"></div></div>
+          <div class="state-label">Fetching ${selectedYear} chart…</div>
+        </div>`;
+    }
+
+    function showError(year) {
+      document.getElementById('chart-body').innerHTML = `
+        <div class="state-box">
+          <p class="error-msg">Could not load the ${year} chart. Check your connection and try again.</p>
+          <button class="retry-btn" onclick="retryYear(${year})">↺ Retry</button>
+        </div>`;
+    }
+
+    function showNoData(year) {
+      document.getElementById('chart-body').innerHTML = `
+        <div class="no-data">No chart data found for ${year}.<br>The year-end chart may not yet be published.</div>`;
+    }
+
+    function renderSongs(songs) {
+      if (!songs || songs.length === 0) { showNoData(selectedYear); return; }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const rankClass = (r) => r === 1 ? 'r1' : r === 2 ? 'r2' : r === 3 ? 'r3' : 'other';
+
+      const items = songs.map((s, i) => `
+        <li class="song-row" style="animation-delay:${i * 40}ms">
+          <div class="rank ${rankClass(s.rank)}">${s.rank}</div>
+          <div class="song-info">
+            <div class="song-title">${escHtml(s.title)}</div>
+            ${s.artist ? `<div class="song-artist">${escHtml(s.artist)}</div>` : ''}
+          </div>
+          <div class="medal">${medals[i] || ''}</div>
+        </li>`).join('');
+
+      document.getElementById('chart-body').innerHTML = `<ul class="song-list">${items}</ul>`;
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Load chart (with cache) ──────────────────────────────
+    async function loadChart(year) {
+      if (CACHE[year]) { renderSongs(CACHE[year]); return; }
+      showLoading();
+      try {
+        const songs = await fetchWikipediaChart(year);
+        CACHE[year] = songs;
+        renderSongs(songs);
+      } catch (e) {
+        console.error(e);
+        showError(year);
+      }
+    }
+
+    window.retryYear = function(year) {
+      delete CACHE[year];
+      loadChart(year);
+    };
+
+    // ── Boot ─────────────────────────────────────────────────
+    scrollPillIntoView(selectedYear);
+    loadChart(selectedYear);
+  </script>
+</body>
+</html>
